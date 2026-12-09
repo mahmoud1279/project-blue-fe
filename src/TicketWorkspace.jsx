@@ -161,15 +161,13 @@ function TicketDetail({ id, onClose, api, action, refresh }) {
           : <p className="muted">Waiting for {value.ticket.assignee_name} to respond.</p>}
       </section>}
       {value.actions.includes('assign') &&
-        <AssigneeForm label="Assign ticket" teammates={value.teammates} busy={busy} onSubmit={employee_id => change('assign', { employee_id })}/>}
-      {value.actions.includes('handoff') &&
-        <AssigneeForm label="Hand off ticket" teammates={value.teammates} busy={busy} onSubmit={employee_id => change('handoff', { employee_id })}/>}
+        <AssigneeForm teammates={value.teammates} busy={busy} onSubmit={employee_id => change('assign', { employee_id })}/>}
       <TicketHistory history={value.history}/>
     </>}
   </section>;
 }
 
-function AssigneeForm({ label, teammates, busy, onSubmit }) {
+function AssigneeForm({ teammates, busy, onSubmit }) {
   const [selected, setSelected] = useState('');
   const assignee = teammates.some(teammate => String(teammate.id) === selected) ? selected : '';
   if (!teammates.length) return <p className="muted">There are no eligible teammates in this department.</p>;
@@ -184,7 +182,7 @@ function AssigneeForm({ label, teammates, busy, onSubmit }) {
         {teammates.map(teammate => <option key={teammate.id} value={teammate.id}>{teammate.full_name}</option>)}
       </select>
     </label>
-    <button className="primary" disabled={busy || !assignee}>{label}</button>
+    <button className="primary" disabled={busy || !assignee}>Assign ticket</button>
   </form>;
 }
 
