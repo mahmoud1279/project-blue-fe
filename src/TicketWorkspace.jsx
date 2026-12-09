@@ -44,7 +44,8 @@ export function useLiveApi(api, path, refresh) {
 }
 
 function TicketStatus({ ticket }) {
-  return <span className="status" style={{ '--status': ticket.status_color }}>{ticket.status_name}</span>;
+  const status = ticket.status_name === 'Assigned' && ticket.assigned_to === null ? 'Accepted' : ticket.status_name;
+  return <span className="status" style={{ '--status': ticket.status_color }}>{status}</span>;
 }
 
 export function TicketTable({ tickets, onOpen }) {
@@ -87,7 +88,7 @@ export function Tickets({ feed, selectedId, onOpen, onClose, api, action, refres
 }
 
 const statusButtons = [
-  { action: 'approve', status: 'Assigned', label: 'Approve for team' },
+  { action: 'approve', status: 'Accepted', label: 'Accept ticket' },
   { action: 'start', status: 'In Progress', label: 'Start work' },
   { action: 'resolve', status: 'Resolved', label: 'Resolve ticket' },
   { action: 'reject', status: 'Rejected', label: 'Reject ticket' },
@@ -193,7 +194,7 @@ function eventDescription(event) {
   switch (event.kind) {
     case 'created': return `${actor} created the ticket`;
     case 'previous': return event.assignee_name ? `Previous recorded assignee: ${event.assignee_name}` : 'Previous recorded state';
-    case 'approved': return `${actor} approved the ticket for the team`;
+    case 'approved': return `${actor} accepted the ticket for the department`;
     case 'assigned': return `${actor} assigned the ticket to ${assignee}`;
     case 'claimed': return `${actor} took the ticket`;
     case 'started': return `${actor} started work`;
@@ -214,7 +215,7 @@ function TicketHistory({ history }) {
     <ol>
       {history.map(event => <li key={event.id}>
         <strong>{eventDescription(event)}</strong>
-        <div className="muted"><time dateTime={event.created_at}>{dateFormatter.format(new Date(event.created_at))}</time> · {event.status_name}</div>
+        <div className="muted"><time dateTime={event.created_at}>{dateFormatter.format(new Date(event.created_at))}</time> · {event.kind === 'approved' ? 'Accepted' : event.status_name}</div>
       </li>)}
     </ol>
   </div>;
