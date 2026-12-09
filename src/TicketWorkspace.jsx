@@ -101,11 +101,11 @@ function TicketDetail({ id, onClose, api, action, refresh }) {
 
   useEffect(() => { panel.current?.focus(); }, []);
 
-  async function change(endpoint, body) {
+  async function change(endpoint, body, method = 'PATCH') {
     setBusy(true);
     try {
       await action(() => api(`/tickets/${id}/${endpoint}`, {
-        method: 'PATCH',
+        method,
         body: body && JSON.stringify(body)
       }));
     } finally {
@@ -133,12 +133,32 @@ function TicketDetail({ id, onClose, api, action, refresh }) {
       </dl>
       <div className="ticket-actions">
         {value.actions.includes('claim') && <button className="secondary ticket-button" disabled={busy} onClick={() => change('claim')}>Take ticket</button>}
+        {value.actions.includes('request_transfer') &&
+          <button className="secondary ticket-button" disabled={busy}
+            onClick={() => change('transfer-requests', { assignee_id: value.ticket.assigned_to }, 'POST')}>
+            Request to take over
+          </button>}
         {statusButtons.filter(button => value.actions.includes(button.action)).map(button =>
           <button key={button.action} className="secondary ticket-button" disabled={busy} onClick={() => change('status', { status: button.status })}>
             {button.label}
           </button>
         )}
       </div>
+      {value.transfer && <section className="ticket-transfer" aria-label="Pending takeover request">
+        <p><strong>{value.transfer.requester_name || 'A teammate'}</strong> requested to take over this ticket.</p>
+        {value.actions.includes('respond_transfer')
+          ? <div className="ticket-actions">
+              <button className="primary ticket-button" disabled={busy}
+                onClick={() => change(`transfer-requests/${value.transfer.id}`, { decision: 'accept' })}>
+                Stop work and accept
+              </button>
+              <button className="secondary ticket-button" disabled={busy}
+                onClick={() => change(`transfer-requests/${value.transfer.id}`, { decision: 'decline' })}>
+                Decline request
+              </button>
+            </div>
+          : <p className="muted">Waiting for {value.ticket.assignee_name} to respond.</p>}
+      </section>}
       {value.actions.includes('assign') &&
         <AssigneeForm label="Assign ticket" teammates={value.teammates} busy={busy} onSubmit={employee_id => change('assign', { employee_id })}/>}
       {value.actions.includes('handoff') &&
@@ -178,6 +198,9 @@ function eventDescription(event) {
     case 'claimed': return `${actor} took the ticket`;
     case 'started': return `${actor} started work`;
     case 'handed_off': return `${actor} handed off the ticket to ${assignee}`;
+    case 'transfer_requested': return `${actor} asked ${assignee} to hand over the ticket`;
+    case 'transfer_accepted': return `${actor} accepted the takeover and handed the ticket to ${assignee}`;
+    case 'transfer_declined': return `${actor} declined ${assignee}’s takeover request`;
     case 'resolved': return `${actor} resolved the ticket`;
     case 'rejected': return `${actor} rejected the ticket`;
     case 'reopened': return `${actor} reopened the ticket`;
@@ -201,6 +224,9 @@ function notificationDescription(notification) {
   if (notification.kind === 'claimed') return 'You took this ticket';
   const actor = notification.actor_name || 'A team member';
   if (notification.kind === 'handed_off') return `${actor} handed off this ticket to you`;
+  if (notification.kind === 'transfer_requested') return `${actor} asked to take over this ticket`;
+  if (notification.kind === 'transfer_accepted') return `${actor} accepted your takeover request`;
+  if (notification.kind === 'transfer_declined') return `${actor} declined your takeover request`;
   return `${actor} assigned this ticket to you`;
 }
 

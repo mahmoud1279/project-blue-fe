@@ -11,6 +11,9 @@
 .ticket-facts dt{font-size:12px;font-weight:700;color:#677287}
 .ticket-facts dd{margin:3px 0 0;font-size:14px}
 .ticket-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ticket-transfer{margin-top:16px;padding:12px 14px;border:1px solid #cbd9f7;border-radius:9px;background:#edf3ff}
+.ticket-transfer p{margin:0 0 8px}
+.ticket-transfer p:last-child{margin-bottom:0}
 .ticket-button{margin:0;padding:7px 12px}
 .ticket-assignee-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:16px}
 .ticket-assignee-form label{margin:0;min-width:min(220px,100%)}
