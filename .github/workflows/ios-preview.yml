@@ -1,0 +1,50 @@
+name: Priority Desk iPhone preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/ios-preview.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event.repository.private == false
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare iOS project
+        run: |
+          npm ci --no-audit --no-fund
+          npx expo prebuild --platform ios --no-install
+          cd ios
+          pod install
+      - name: Build unsigned device app
+        run: |
+          set -eo pipefail
+          xcodebuild -workspace ios/PriorityDesk.xcworkspace \
+            -scheme PriorityDesk -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build | xcbeautify
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/PriorityDesk.app Payload/
+          test -s Payload/PriorityDesk.app/main.jsbundle
+          ditto -c -k --keepParent Payload PriorityDesk.ipa
+          unzip -tq PriorityDesk.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PriorityDesk-unsigned
+          path: mobile/PriorityDesk.ipa
+          if-no-files-found: error
+          retention-days: 3
