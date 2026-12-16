@@ -1,0 +1,23 @@
+{
+  "name": "priority-desk",
+  "productName": "Priority Desk",
+  "version": "1.0.0",
+  "description": "Priority Desk for Windows",
+  "author": "Priority Desk",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron-forge start",
+    "make": "electron-forge make --platform=win32 --arch=x64"
+  },
+  "dependencies": {
+    "electron-squirrel-startup": "^1.0.1"
+  },
+  "devDependencies": {
+    "@electron-forge/cli": "8.0.1",
+    "@electron-forge/maker-squirrel": "8.0.1",
+    "@electron-forge/plugin-fuses": "8.0.1",
+    "@electron/fuses": "2.1.3",
+    "electron": "45.7.0"
+  }
+}
